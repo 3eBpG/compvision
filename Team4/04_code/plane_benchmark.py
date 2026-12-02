@@ -356,19 +356,19 @@ def generate_demo_scenes(out_dir: str = "demo_data") -> Dict[str, dict]:
 # После съёмки пропиши сюда пути к .ply/.pcd, масштаб (если COLMAP) и средние углы из ручного эталона
 REAL_SCENES = {
     "1_Угол_комнаты": {
-        "path": "03_clouds_ply/test1.ply",
+        "path": "03_clouds_ply/corner.ply",
         "scale": 1.0,  # реальная_длина_в_метрах / длина_в_облаке
         "expected_planes": 3,  # стена 1, стена 2, пол
         "gt_angles_deg": [90.0, 90.0, 90.0],  # подставь свои замеры угломером
     },
     "2_Коридор": {
-        "path": "03_clouds_ply/test1.ply",
+        "path": "03_clouds_ply/corridor.ply",
         "scale": 1.0,
         "expected_planes": 4,  # левая стена, правая стена, пол, потолок (или торец)
         "gt_angles_deg": [0.0, 90.0, 90.0, 90.0, 90.0, 0.0],
     },
     "3_Помещение_с_мебелью": {
-        "path": "03_clouds_ply/room1.ply",
+        "path": "03_clouds_ply/Tables.ply",
         "scale": 1.0,
         "expected_planes": 5,  # 2 стены, пол, стол, шкаф
         "gt_angles_deg": [90.0, 90.0, 90.0, 0.0, 0.0],

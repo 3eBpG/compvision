@@ -1,6 +1,6 @@
 # Вся папка COLMAP целиком
 colmap/
-
+Team4/data_for_colmap/
 # Python и виртуальные окружения
 __pycache__/
 *.py[cod]
