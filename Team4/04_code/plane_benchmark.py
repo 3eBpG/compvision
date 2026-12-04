@@ -360,23 +360,23 @@ def generate_demo_scenes(out_dir: str = "demo_data") -> Dict[str, dict]:
 # --- КОНФИГУРАЦИЯ ТВОИХ РЕАЛЬНЫХ СЦЕН ---
 # Подставь реальный scale (реальные_метры / длина_в_CloudCompare) и средние углы из протокола эталона
 REAL_SCENES = {
-    "1_Угол_комнаты": {
+    "1_Corner_real": {
         "path": "03_clouds_ply/corner.ply",
         "scale": 1.0,
         "expected_planes": 3,  # стена 1, стена 2, пол
         "gt_angles_deg": [90.0, 90.0, 90.0],
     },
-    "2_Коридор": {
+    "2_Corridor_real": {
         "path": "03_clouds_ply/corridor.ply",
         "scale": 1.0,
         "expected_planes": 4,  # левая стена, правая стена, пол, потолок
         "gt_angles_deg": [0.0, 90.0, 90.0, 90.0, 90.0, 0.0],
     },
-    "3_Помещение_с_мебелью": {
+    "3_Furniture_room_real": {
         "path": "03_clouds_ply/Tables.ply",
-        "scale": 1.0,
+        "scale": 1.190185752,
         "expected_planes": 5,  # стены, пол, столы, шкафы
-        "gt_angles_deg": [90.0, 90.0, 90.0, 0.0, 0.0],
+        "gt_angles_deg": [89.0, 91.0, 88.0, 2.0, 0.0], #левая стена-пол, стол стена, стол-пол, верх стола-пол, левая стена-правая стена
     },
 }
 

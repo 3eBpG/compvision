@@ -1,7 +1,7 @@
 ﻿Сцена,Алгоритм,Найдено плоскостей,Полнота (Recall),Угловая ошибка (°),RMS (см),Время (с),Покрытие точек
-1_Угол_комнаты,Sequential RANSAC,10 / 3,1.0,0.28,1.99,0.082,0.834
-1_Угол_комнаты,Region Growing,8 / 3,1.0,1.57,4.09,0.438,0.752
-2_Коридор,Sequential RANSAC,10 / 4,1.0,0.11,1.68,0.171,0.958
-2_Коридор,Region Growing,9 / 4,1.0,0.1,1.93,3.125,0.73
-3_Помещение_с_мебелью,Sequential RANSAC,10 / 5,1.0,0.3,2.02,0.73,0.782
-3_Помещение_с_мебелью,Region Growing,10 / 5,1.0,0.17,1.97,3.741,0.392
+1_Corner_real,Sequential RANSAC,10 / 3,1.0,0.68,2.03,0.035,0.85
+1_Corner_real,Region Growing,8 / 3,1.0,1.57,4.09,0.29,0.752
+2_Corridor_real,Sequential RANSAC,10 / 4,1.0,0.06,1.76,0.112,0.96
+2_Corridor_real,Region Growing,9 / 4,1.0,0.1,1.93,1.71,0.73
+3_Furniture_room_real,Sequential RANSAC,10 / 5,1.0,0.21,2.04,0.525,0.751
+3_Furniture_room_real,Region Growing,10 / 5,1.0,0.12,2.14,2.824,0.349
