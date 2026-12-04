@@ -60,11 +60,11 @@ class SequentialRANSACDetector(PlaneDetector):
 
     def __init__(
         self,
-        distance_threshold: float = 0.02,
+        distance_threshold: float = 0.04,
         ransac_n: int = 3,
-        num_iterations: int = 1000,
-        min_points: int = 400,
-        max_planes: int = 8,
+        num_iterations: int = 2000,
+        min_points: int = 300,
+        max_planes: int = 10,
     ):
         params = {
             "distance_threshold": distance_threshold,
@@ -113,22 +113,22 @@ class SequentialRANSACDetector(PlaneDetector):
 
 
 class RegionGrowingDetector(PlaneDetector):
-    """Алгоритм 2: Региональный рост по нормалям и кривизне."""
+    """Алгоритм 2: Региональный рост с усреднением нормали региона."""
 
     def __init__(
         self,
-        k_neighbors: int = 20,
-        angle_threshold_deg: float = 8.0,
-        curvature_threshold: float = 0.03,
-        distance_threshold: float = 0.03,
-        min_points: int = 400,
-        max_planes: int = 8,
+        k_normal: int = 45,
+        k_grow: int = 16,
+        angle_threshold_deg: float = 15.0,
+        curvature_threshold: float = 0.08,
+        min_points: int = 300,
+        max_planes: int = 10,
     ):
         params = {
-            "k_neighbors": k_neighbors,
+            "k_normal": k_normal,
+            "k_grow": k_grow,
             "angle_threshold_deg": angle_threshold_deg,
             "curvature_threshold": curvature_threshold,
-            "distance_threshold": distance_threshold,
             "min_points": min_points,
             "max_planes": max_planes,
         }
@@ -138,26 +138,29 @@ class RegionGrowingDetector(PlaneDetector):
         t0 = time.perf_counter()
         points = np.asarray(pcd.points)
         n_pts = len(points)
-        k = min(self.params["k_neighbors"], n_pts)
+        if n_pts < 3:
+            return [], time.perf_counter() - t0
 
-        # 1. Быстрый поиск k соседей и векторизованный расчёт нормалей + кривизны
+        k_n = min(self.params["k_normal"], n_pts)
+        k_g = min(self.params["k_grow"], k_n)
+
+        # 1. Поиск соседей и расчёт сглаженных нормалей + кривизны по широкому окну
         tree = cKDTree(points)
-        _, neighbors_idx = tree.query(points, k=k)
+        _, neighbors_idx = tree.query(points, k=k_n)
 
-        neigh_pts = points[neighbors_idx]  # (N, k, 3)
+        neigh_pts = points[neighbors_idx]  # (N, k_n, 3)
         centered = neigh_pts - neigh_pts.mean(axis=1, keepdims=True)
-        cov = np.einsum("nki,nkj->nij", centered, centered) / k
+        cov = np.einsum("nki,nkj->nij", centered, centered) / k_n
         eigvals, eigvecs = np.linalg.eigh(cov)
 
-        normals = eigvecs[:, :, 0]  # собственный вектор для минимального собств. значения
+        normals = eigvecs[:, :, 0]  # нормаль = собств. вектор мин. собств. значения
         curvature = eigvals[:, 0] / (eigvals.sum(axis=1) + 1e-12)
 
-        # 2. Сортируем точки по возрастанию кривизны (самые плоские участки — первые)
+        # 2. Рост регионов от самых плоских точек с плавным усреднением нормали
         order = np.argsort(curvature)
         visited = np.zeros(n_pts, dtype=bool)
         cos_thresh = np.cos(np.radians(self.params["angle_threshold_deg"]))
         curv_thresh = self.params["curvature_threshold"]
-        dist_thresh = self.params["distance_threshold"]
 
         raw_regions: List[np.ndarray] = []
 
@@ -170,33 +173,39 @@ class RegionGrowingDetector(PlaneDetector):
             visited[seed] = True
             region = [seed]
             queue = deque([seed])
-            seed_normal = normals[seed]
-            seed_point = points[seed]
+            normal_sum = normals[seed].copy()
+            region_normal = normals[seed].copy()
 
             while queue:
                 curr = queue.popleft()
-                curr_n = normals[curr]
-                for nb in neighbors_idx[curr]:
+                for nb in neighbors_idx[curr, 1:k_g]:
                     if visited[nb]:
                         continue
-                    # Проверка согласованности нормалей (локальной и с затравкой)
-                    if abs(np.dot(curr_n, normals[nb])) < cos_thresh:
-                        continue
-                    if abs(np.dot(seed_normal, normals[nb])) < cos_thresh:
-                        continue
-                    # Защита от «переползания» на параллельную смещённую плоскость
-                    if abs(np.dot(seed_normal, points[nb] - seed_point)) > dist_thresh:
+                    nb_n = normals[nb]
+                    dot_reg = float(np.dot(region_normal, nb_n))
+                    if abs(dot_reg) < cos_thresh:
                         continue
 
                     visited[nb] = True
                     region.append(nb)
+
+                    if dot_reg < 0:
+                        normal_sum -= nb_n
+                    else:
+                        normal_sum += nb_n
+
+                    if len(region) % 25 == 0:
+                        n_len = float(np.linalg.norm(normal_sum))
+                        if n_len > 1e-9:
+                            region_normal = normal_sum / n_len
+
                     if curvature[nb] <= curv_thresh:
                         queue.append(nb)
 
             if len(region) >= self.params["min_points"]:
                 raw_regions.append(np.asarray(region, dtype=int))
 
-        # 3. Сортируем найденные регионы по размеру и аппроксимируем плоскости
+        # 3. Сортируем регионы по числу точек и аппроксимируем плоскости через SVD
         raw_regions.sort(key=len, reverse=True)
         segments: List[PlaneSegment] = []
         for idx_arr in raw_regions[: self.params["max_planes"]]:
@@ -210,7 +219,7 @@ class RegionGrowingDetector(PlaneDetector):
 def preprocess_cloud(
     pcd: o3d.geometry.PointCloud,
     scale: float = 1.0,
-    voxel_size: float = 0.02,
+    voxel_size: float = 0.03,
 ) -> o3d.geometry.PointCloud:
     """Масштабирование, воксельная прореживающая фильтрация и чистка выбросов."""
     cloud = o3d.geometry.PointCloud(pcd)
@@ -229,17 +238,14 @@ def evaluate_predictions(
     total_points: int,
 ) -> Dict[str, float]:
     """Расчёт метрик: полнота, угловая ошибка, средний RMS, покрытие точек."""
-    # Полнота по числу найденных явных плоскостей (ограничена 1.0)
     recall = min(len(segments) / max(expected_planes, 1), 1.0)
 
-    # Попарные углы между найденными плоскостями (берём топ основных плоскостей)
     top_segs = segments[: max(expected_planes, len(segments))]
     pred_angles = []
     for i in range(len(top_segs)):
         for j in range(i + 1, len(top_segs)):
             pred_angles.append(dihedral_angle_deg(top_segs[i].normal, top_segs[j].normal))
 
-    # Сопоставление эталонных углов с ближайшими найденными (жадный матчинг без повторов)
     angle_errors = []
     available = pred_angles.copy()
     for gt_ang in gt_angles_deg:
@@ -281,6 +287,8 @@ def save_colored_planes(
         [0.00, 0.67, 0.76],  # бирюзовый
         [0.96, 0.49, 0.00],  # оранжевый
         [0.55, 0.43, 0.39],  # коричневый
+        [0.91, 0.12, 0.39],  # малиновый
+        [0.49, 0.70, 0.26],  # салатовый
     ])
     colors = np.full((len(pcd.points), 3), 0.75)  # несегментированные точки — серые
     for i, seg in enumerate(segments):
@@ -306,14 +314,12 @@ def generate_demo_scenes(out_dir: str = "demo_data") -> Dict[str, dict]:
             return np.column_stack([u, c, v])
         return np.column_stack([u, v, c])
 
-    # Сцена 1: Угол комнаты (2 стены + пол)
     s1 = np.vstack([
         make_rect(4000, (0, 2.5), (0, 2.6), "x", 0.0),
         make_rect(4000, (0, 2.5), (0, 2.6), "y", 0.0),
         make_rect(4000, (0, 2.5), (0, 2.5), "z", 0.0),
     ])
 
-    # Сцена 2: Коридор (2 параллельные стены + пол + потолок)
     s2 = np.vstack([
         make_rect(4500, (0, 4.0), (0, 2.7), "x", 0.0),
         make_rect(4500, (0, 4.0), (0, 2.7), "x", 1.6),
@@ -321,14 +327,13 @@ def generate_demo_scenes(out_dir: str = "demo_data") -> Dict[str, dict]:
         make_rect(4000, (0, 1.6), (0, 4.0), "z", 2.7),
     ])
 
-    # Сцена 3: Помещение с мебелью (2 стены + пол + столешница + фасад шкафа + шум)
     clutter = rng.uniform([0.2, 0.2, 0.0], [2.8, 2.8, 1.5], (1200, 3))
     s3 = np.vstack([
         make_rect(4500, (0, 3.0), (0, 2.6), "x", 0.0, noise=0.008),
         make_rect(4500, (0, 3.0), (0, 2.6), "y", 0.0, noise=0.008),
         make_rect(4500, (0, 3.0), (0, 3.0), "z", 0.0, noise=0.008),
-        make_rect(2000, (0.8, 2.0), (0.8, 1.6), "z", 0.75, noise=0.006),  # стол
-        make_rect(2000, (0.1, 1.2), (0.0, 2.0), "y", 0.55, noise=0.006),  # шкаф
+        make_rect(2000, (0.8, 2.0), (0.8, 1.6), "z", 0.75, noise=0.006),
+        make_rect(2000, (0.1, 1.2), (0.0, 2.0), "y", 0.55, noise=0.006),
         clutter,
     ])
 
@@ -353,24 +358,24 @@ def generate_demo_scenes(out_dir: str = "demo_data") -> Dict[str, dict]:
 
 
 # --- КОНФИГУРАЦИЯ ТВОИХ РЕАЛЬНЫХ СЦЕН ---
-# После съёмки пропиши сюда пути к .ply/.pcd, масштаб (если COLMAP) и средние углы из ручного эталона
+# Подставь реальный scale (реальные_метры / длина_в_CloudCompare) и средние углы из протокола эталона
 REAL_SCENES = {
     "1_Угол_комнаты": {
         "path": "03_clouds_ply/corner.ply",
-        "scale": 1.0,  # реальная_длина_в_метрах / длина_в_облаке
+        "scale": 1.0,
         "expected_planes": 3,  # стена 1, стена 2, пол
-        "gt_angles_deg": [90.0, 90.0, 90.0],  # подставь свои замеры угломером
+        "gt_angles_deg": [90.0, 90.0, 90.0],
     },
     "2_Коридор": {
         "path": "03_clouds_ply/corridor.ply",
         "scale": 1.0,
-        "expected_planes": 4,  # левая стена, правая стена, пол, потолок (или торец)
+        "expected_planes": 4,  # левая стена, правая стена, пол, потолок
         "gt_angles_deg": [0.0, 90.0, 90.0, 90.0, 90.0, 0.0],
     },
     "3_Помещение_с_мебелью": {
         "path": "03_clouds_ply/Tables.ply",
         "scale": 1.0,
-        "expected_planes": 5,  # 2 стены, пол, стол, шкаф
+        "expected_planes": 5,  # стены, пол, столы, шкафы
         "gt_angles_deg": [90.0, 90.0, 90.0, 0.0, 0.0],
     },
 }
@@ -382,19 +387,19 @@ def run_benchmark(scenes: Dict[str, dict], out_dir: str = "results") -> None:
     # Зафиксированные параметры обоих алгоритмов (одинаковые для всех 3 сцен!)
     detectors: List[PlaneDetector] = [
         SequentialRANSACDetector(
-            distance_threshold=0.025,
+            distance_threshold=0.04,
             ransac_n=3,
-            num_iterations=1500,
-            min_points=400,
-            max_planes=8,
+            num_iterations=2000,
+            min_points=300,
+            max_planes=10,
         ),
         RegionGrowingDetector(
-            k_neighbors=20,
-            angle_threshold_deg=10.0,
-            curvature_threshold=0.04,
-            distance_threshold=0.035,
-            min_points=400,
-            max_planes=8,
+            k_normal=45,
+            k_grow=16,
+            angle_threshold_deg=15.0,
+            curvature_threshold=0.08,
+            min_points=300,
+            max_planes=10,
         ),
     ]
 
@@ -405,8 +410,12 @@ def run_benchmark(scenes: Dict[str, dict], out_dir: str = "results") -> None:
             continue
 
         raw_pcd = o3d.io.read_point_cloud(cfg["path"])
-        pcd = preprocess_cloud(raw_pcd, scale=cfg["scale"], voxel_size=0.02)
-        print(f"\n=== Сцена: {scene_name} (точек после фильтра: {len(pcd.points)}) ===")
+        pcd = preprocess_cloud(raw_pcd, scale=cfg["scale"], voxel_size=0.03)
+        ext = pcd.get_axis_aligned_bounding_box().get_extent()
+        print(
+            f"\n=== Сцена: {scene_name} | точек: {len(pcd.points)} | "
+            f"габариты (м): {ext[0]:.2f} x {ext[1]:.2f} x {ext[2]:.2f} ==="
+        )
 
         for det in detectors:
             segments, elapsed = det.detect(pcd)
@@ -436,7 +445,7 @@ def run_benchmark(scenes: Dict[str, dict], out_dir: str = "results") -> None:
             print(
                 f"  {det.name:18s} | Полнота: {metrics['recall']:.2f} | "
                 f"Угол: {metrics['angle_err_deg']:.2f}° | RMS: {metrics['rms_cm']:.2f} см | "
-                f"Время: {elapsed:.3f} с"
+                f"Покрытие: {metrics['coverage']:.2f} | Время: {elapsed:.3f} с"
             )
 
     if rows:
