@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Сравнение алгоритмов: RANSAC vs Region Growing</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 28px; background: #f6f8fb; color: #1e293b; }
+  h1 { margin-bottom: 6px; font-size: 24px; color: #0f172a; }
+  h2 { margin-top: 26px; margin-bottom: 10px; font-size: 18px; color: #1e3a8a; border-left: 4px solid #2563eb; padding-left: 10px; }
+  .subtitle { color: #475569; margin-bottom: 20px; font-size: 14px; }
+  .card { background: #ffffff; border-radius: 10px; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); margin-bottom: 18px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { background: #1e293b; color: #ffffff; text-align: left; padding: 10px 12px; font-weight: 600; white-space: nowrap; }
+  td { padding: 9px 12px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .badge-ok { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+  .badge-fail { background: #fee2e2; color: #991b1b; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+  .badge-ransac { background: #dbeafe; color: #1d4ed8; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+  .badge-rg { background: #f3e8ff; color: #6b21a8; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+  .badge-tie { background: #e2e8f0; color: #334155; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 12px; }
+  .summary-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px 16px; margin-top: 14px; line-height: 1.55; }
+  .legend { font-size: 13px; color: #334155; line-height: 1.6; }
+  .legend li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+  <h1>Бенчмарк выделения плоскостей: Sequential RANSAC vs Region Growing</h1>
+  <div class="subtitle">Единый интерфейс PlaneDetector · Одинаковая предобработка (voxel = 3 см) · Зафиксированные параметры на всех сценах</div>
+
+  <div class="card">
+    <h2>1. Подробные результаты по сценам</h2>
+    <table><thead><tr><th>Сцена</th><th>Точек</th><th>Алгоритм</th><th>Уникальные / Ожид.</th><th>Всего сегментов</th><th>Дубликатов</th><th>Полнота (Recall)</th><th>Угл. ошибка ср. (°)</th><th>Угл. ошибка макс. (°)</th><th>RMS ср. (см)</th><th>RMS макс. (см)</th><th>Покрытие (%)</th><th>Время (с)</th><th>Скорость (тыс. т/с)</th><th>Допуск (≥0.80 и ≤5°)</th></tr></thead><tbody><tr><td>2_Corridor</td><td>138185</td><td><strong>Sequential RANSAC</strong></td><td>4 / 4</td><td>10</td><td>5</td><td>1.0</td><td>0.32</td><td>0.6</td><td>1.67</td><td>1.82</td><td>96.1</td><td>0.109</td><td>1270.6</td><td><span class='badge-ok'>ДА</span></td></tr><tr><td>2_Corridor</td><td>138185</td><td><strong>Region Growing</strong></td><td>4 / 4</td><td>9</td><td>4</td><td>1.0</td><td>0.14</td><td>0.22</td><td>1.84</td><td>2.33</td><td>73.0</td><td>2.421</td><td>57.1</td><td><span class='badge-ok'>ДА</span></td></tr><tr><td>3_Tables_room</td><td>178582</td><td><strong>Sequential RANSAC</strong></td><td>5 / 5</td><td>10</td><td>2</td><td>1.0</td><td>0.44</td><td>0.8</td><td>1.85</td><td>2.02</td><td>80.8</td><td>0.385</td><td>463.8</td><td><span class='badge-ok'>ДА</span></td></tr><tr><td>3_Tables_room</td><td>178582</td><td><strong>Region Growing</strong></td><td>5 / 5</td><td>10</td><td>4</td><td>1.0</td><td>0.78</td><td>1.14</td><td>1.96</td><td>2.6</td><td>48.5</td><td>3.181</td><td>56.1</td><td><span class='badge-ok'>ДА</span></td></tr></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>2. Прямое сравнение: кто лучше и на сколько</h2>
+    <table><thead><tr><th>Сцена</th><th>Полнота (RANSAC vs RG)</th><th>Угловая точность</th><th>RMS (ровность)</th><th>Покрытие облака</th><th>Скорость работы</th><th>Лидер на сцене</th></tr></thead><tbody><tr><td>2_Corridor</td><td>1.00 vs 1.00 (+0.00)</td><td>RG точнее на 0.18°</td><td>RANSAC лучше на 0.17 см</td><td>RANSAC выше на +23.1 п.п. (96.1% vs 73.0%)</td><td>RANSAC быстрее в 22.2× (0.109 с vs 2.421 с)</td><td><span class='badge-ransac'>Sequential RANSAC</span></td></tr><tr><td>3_Tables_room</td><td>1.00 vs 1.00 (+0.00)</td><td>RANSAC точнее на 0.34°</td><td>RANSAC лучше на 0.11 см</td><td>RANSAC выше на +32.3 п.п. (80.8% vs 48.5%)</td><td>RANSAC быстрее в 8.3× (0.385 с vs 3.181 с)</td><td><span class='badge-ransac'>Sequential RANSAC</span></td></tr></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>3. Средние показатели по всем сценам</h2>
+    <table><thead><tr><th>Алгоритм</th><th>Сцен в допуске</th><th>Ср. полнота</th><th>Ср. угл. ошибка (°)</th><th>Ср. RMS (см)</th><th>Ср. покрытие (%)</th><th>Сумм. время (с)</th><th>Ср. дубликатов</th></tr></thead><tbody><tr><td><strong>Sequential RANSAC</strong></td><td>2 / 2</td><td>1.0</td><td>0.38</td><td>1.76</td><td>88.4</td><td>0.494</td><td>3.5</td></tr><tr><td><strong>Region Growing</strong></td><td>2 / 2</td><td>1.0</td><td>0.46</td><td>1.9</td><td>60.8</td><td>5.602</td><td>4.0</td></tr></tbody></table>
+    <div class="summary-box"><strong>Автоматический вывод:</strong> В среднем по всем сценам Sequential RANSAC работает быстрее в 11.3× (суммарно 0.494 с против 5.602 с), даёт разницу по покрытию +27.6 п.п. (88.4% против 60.8%), по средней угловой ошибке +0.08° (0.38° против 0.46°) и по RMS +0.14 см (1.76 см против 1.90 см).</div>
+  </div>
+
+  <div class="card legend">
+    <h2>Как читать столбцы таблицы</h2>
+    <ul>
+      <li><strong>Уникальные / Ожид. и Дубликаты:</strong> показывает, сколько реальных разных плоскостей найдено и на сколько лишних осколков алгоритм раздробил одни и те же стены/пол.</li>
+      <li><strong>Полнота (Recall):</strong> доля найденных уникальных главных плоскостей от эталона (цель: <strong>≥ 0.80</strong>).</li>
+      <li><strong>Угл. ошибка ср. / макс. (°):</strong> отклонение углов между найденными плоскостями от ручного эталона (цель: <strong>≤ 5.0°</strong>).</li>
+      <li><strong>RMS ср. / макс. (см):</strong> разброс точек вокруг аппроксимирующей плоскости (меньше = ровнее и чище).</li>
+      <li><strong>Покрытие (%):</strong> доля точек облака, вошедших в найденные плоскости (100% минус неразмеченная «серая» часть).</li>
+      <li><strong>Время (с) и тыс. т/с:</strong> вычислительная скорость алгоритма на одном и том же облаке.</li>
+    </ul>
+  </div>
+</body>
+</html>
