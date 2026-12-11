@@ -617,22 +617,32 @@ def generate_demo_scenes(out_dir: str = "demo_data") -> Dict[str, dict]:
 # --- КОНФИГУРАЦИЯ ТВОИХ РЕАЛЬНЫХ СЦЕН ---
 REAL_SCENES = {
     "1_Corner": {
-        "path": "03_clouds_ply/fused.ply",
+        "path": "03_clouds_ply/corner.ply",
         "scale": 1.0,  # реальная_длина_в_метрах / длина_в_облаке
-        "expected_planes": 3,  # стена 1, стена 2, пол
+        "expected_planes": 4,  # стена 1, стена 2, пол, дверь
         "gt_angles_deg": [90.0, 90.0, 90.0],
     },
     "2_Corridor": {
         "path": "03_clouds_ply/corridor.ply",
-        "scale": 1.0,
+        "scale": 1.42176356,
         "expected_planes": 4,  # левая стена, правая стена, пол, потолок (или торец)
-        "gt_angles_deg": [0.0, 90.0, 90.0, 90.0, 90.0, 0.0],
+        "gt_angles_deg": [90.5, 91.0],
     },
     "3_Tables_room": {
         "path": "03_clouds_ply/Tables.ply",
-        "scale": 1.0,
-        "expected_planes": 5,  # 2 стены, пол, стол, шкаф
-        "gt_angles_deg": [90.0, 90.0, 90.0, 0.0, 0.0],
+        "scale": 1.190185752,
+        "expected_planes": 7,  # 2 стены, пол, потолок,верх столов, шкаф, бок столов
+        "gt_angles_deg": [89.0, 91.0, 88.0, 2.0, 0.0], #левая стена-пол, стол стена, стол-пол, верх стола-пол, левая стена-правая стена
+    },
+    "4_116_room": {
+        "path": "03_clouds_ply/116_room.ply",
+        "scale": 1.190185752,
+        "expected_planes": 6,  # 3 стены, пол, столs верх, столы бок, дверь
+        "gt_angles_deg": [
+            2.0,   # столешница <-> пол (параллельность)
+            92.0,  # стена с картинами <-> стена с дверью (вертикальный угол комнаты)
+            88.0,  # парта <-> пол
+        ], 
     },
 }
 
