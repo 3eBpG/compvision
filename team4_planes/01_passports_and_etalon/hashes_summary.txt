@@ -1,0 +1,30 @@
+Сводка SHA-256 хэшей (сформировано 18.12.2026 16:13)
+==============================================================================
+
+[Сцена: 1_corner]
+  PLY файл:     03_clouds_ply/corner.ply (0.60 МБ)
+  PLY SHA-256:  be9373784ccb4973c478a65ea22acc8787373e4ccf863233a1ee66b7e7492dc8
+  Фотографии:   38 шт. (157.7 МБ) | папка: 02_raw_photos/corner
+  Сводный SHA-256 серии фото: 80cd2ef08ebacf7ed12d1ca8d63b51a18b4a6ce4ceab6d3215c32c4300e6792b
+  Подробный манифест:         01_passports_and_etalon/hashes_photos_1_corner.csv
+
+[Сцена: 2_corridor]
+  PLY файл:     03_clouds_ply/corridor.ply (26.90 МБ)
+  PLY SHA-256:  d58bff16b48b9e1917b06f9518687b3184ca653bf106296599c87a36aa483b55
+  Фотографии:   99 шт. (377.2 МБ) | папка: 02_raw_photos/corridor
+  Сводный SHA-256 серии фото: a5125b005efe22b379414f9a441f5c859811d9560afd81825cf1554910b35405
+  Подробный манифест:         01_passports_and_etalon/hashes_photos_2_corridor.csv
+
+[Сцена: 3_furniture]
+  PLY файл:     03_clouds_ply/Tables.ply (58.77 МБ)
+  PLY SHA-256:  bbad7a0355772201638f8fbe31ad7af7af9b7c21a8f492f080ad0bb157478d2b
+  Фотографии:   110 шт. (304.5 МБ) | папка: 02_raw_photos/furniture
+  Сводный SHA-256 серии фото: 498f9d5604f154216ba9b6c7b05e95df82188854971ae81166e6a9a876284a37
+  Подробный манифест:         01_passports_and_etalon/hashes_photos_3_furniture.csv
+
+[Сцена: 4_furniture_2]
+  PLY файл:     03_clouds_ply/116_room.ply (11.46 МБ)
+  PLY SHA-256:  76e75e4884cd21bbaf87f1f5c36f9bc081a76b3b376b74d176ee42fa6d5f9ab8
+  Фотографии:   144 шт. (516.9 МБ) | папка: 02_raw_photos/furniture_2
+  Сводный SHA-256 серии фото: bd99e6e04581b40da54fe57b5dddf3377cf8e44a455b8b3f10ca825153ce8544
+  Подробный манифест:         01_passports_and_etalon/hashes_photos_4_furniture_2.csv
