@@ -1,0 +1,111 @@
+{
+  "scenario": "table_with_targets",
+  "autocalib": {
+    "scale_factor": 0.33271,
+    "stand_points_removed": 135164,
+    "measured_link1_cm": 92.0,
+    "measured_link2_cm": 80.56,
+    "measured_link3_cm": 7.8,
+    "boom_length_error_mm": 35.57,
+    "boom_length_error_pct": 4.62,
+    "pole_floor_angle_deg": 88.51,
+    "interior_angle_12_deg": 130.53,
+    "interior_angle_23_deg": 59.38,
+    "estimated_pose_deg": [
+      -74.3,
+      -1.24,
+      49.46,
+      -127.64
+    ]
+  },
+  "points": {
+    "raw": 4307995,
+    "after_roi": 3355133,
+    "after_voxel": 113883,
+    "after_sor_mls": 111919,
+    "outliers_removed": 1964
+  },
+  "planes": {
+    "total_detected": 3,
+    "elevated_support_planes": 1,
+    "floor_rmse_raw_mm": 13.76,
+    "floor_rmse_filtered_mm": 22.41,
+    "rmse_improvement_pct": -62.86
+  },
+  "occupancy": {
+    "voxel_size_m": 0.03,
+    "adaptive_margin_voxels": 3,
+    "uncertainty_radius_mm": 67.23,
+    "nominal_voxels": 2861,
+    "inflated_voxels": 19312
+  },
+  "reachability": {
+    "safe_pct": 75.61,
+    "risky_pct": 8.22,
+    "blocked_pct": 16.17,
+    "safe_volume_m3": 2.1575,
+    "total_volume_m3": 2.9091
+  },
+  "targets": [
+    {
+      "id": 5,
+      "status": "SAFE",
+      "center_m": [
+        0.605,
+        0.204,
+        0.779
+      ],
+      "extent_cm": [
+        10.5,
+        10.7,
+        8.7
+      ],
+      "best_config_deg": [
+        -159.2,
+        16.3,
+        -108.0,
+        -15.5
+      ]
+    },
+    {
+      "id": 10,
+      "status": "RISKY",
+      "center_m": [
+        0.574,
+        -0.273,
+        0.781
+      ],
+      "extent_cm": [
+        9.5,
+        11.5,
+        10.8
+      ],
+      "best_config_deg": [
+        155.8,
+        11.8,
+        -108.3,
+        -11.9
+      ]
+    },
+    {
+      "id": 13,
+      "status": "RISKY",
+      "center_m": [
+        0.763,
+        0.327,
+        0.777
+      ],
+      "extent_cm": [
+        12.1,
+        11.2,
+        8.8
+      ],
+      "best_config_deg": [
+        -157.7,
+        -2.1,
+        -94.3,
+        -41.0
+      ]
+    }
+  ]
+}
