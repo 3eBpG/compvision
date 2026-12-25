@@ -1,0 +1,106 @@
+{
+  "scenario": "empty",
+  "autocalib": {
+    "scale_factor": 0.3706,
+    "stand_points_removed": 72256,
+    "measured_link1_cm": 92.0,
+    "measured_link2_cm": 79.14,
+    "measured_link3_cm": 4.24,
+    "boom_length_error_mm": 21.42,
+    "boom_length_error_pct": 2.78,
+    "pole_floor_angle_deg": 86.02,
+    "interior_angle_12_deg": 125.79,
+    "interior_angle_23_deg": 70.35,
+    "estimated_pose_deg": [
+      96.81,
+      0.86,
+      54.12,
+      109.73
+    ]
+  },
+  "points": {
+    "raw": 2000083,
+    "after_roi": 1669449,
+    "after_voxel": 108727,
+    "after_sor_mls": 105687,
+    "outliers_removed": 3040
+  },
+  "planes": {
+    "total_detected": 4,
+    "elevated_support_planes": 1,
+    "floor_rmse_raw_mm": 7.094,
+    "floor_rmse_filtered_mm": 9.406,
+    "rmse_improvement_pct": -32.59
+  },
+  "occupancy": {
+    "voxel_size_m": 0.03,
+    "adaptive_margin_voxels": 1,
+    "uncertainty_radius_mm": 28.22,
+    "nominal_voxels": 16667,
+    "inflated_voxels": 40207
+  },
+  "reachability": {
+    "safe_pct": 77.62,
+    "risky_pct": 5.22,
+    "blocked_pct": 17.16,
+    "safe_volume_m3": 2.1984,
+    "total_volume_m3": 2.9091
+  },
+  "targets": [
+    {
+      "id": 12,
+      "status": "UNREACHABLE",
+      "center_m": [
+        1.59,
+        -0.555,
+        1.24
+      ],
+      "extent_cm": [
+        19.0,
+        13.2,
+        11.3
+      ],
+      "best_config_deg": null
+    },
+    {
+      "id": 16,
+      "status": "SAFE",
+      "center_m": [
+        -0.713,
+        0.878,
+        0.028
+      ],
+      "extent_cm": [
+        12.3,
+        9.8,
+        3.5
+      ],
+      "best_config_deg": [
+        -49.9,
+        -44.2,
+        -93.5,
+        -83.2
+      ]
+    },
+    {
+      "id": 22,
+      "status": "SAFE",
+      "center_m": [
+        -0.725,
+        0.557,
+        0.031
+      ],
+      "extent_cm": [
+        13.4,
+        12.2,
+        4.3
+      ],
+      "best_config_deg": [
+        143.9,
+        36.7,
+        123.9,
+        -77.2
+      ]
+    }
+  ]
+}

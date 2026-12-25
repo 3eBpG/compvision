@@ -1,0 +1,13 @@
+backup/
+# Python и виртуальные окружения
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+PROJECT_CONTEXT.md
+
+# Служебные файлы Windows и редакторов
+Thumbs.db
+.DS_Store
+.vscode/
